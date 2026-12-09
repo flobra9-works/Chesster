@@ -444,6 +444,40 @@ button.notation:hover { border-color: #9caf83; }
 .round-complete { justify-items: start; gap: 14px; }
 .footer { display: flex; align-items: center; gap: 7px; margin-top: 24px; color: var(--muted); font-size: 12px; line-height: 1.45; }
 
+.principles { display: grid; gap: 22px; }
+.principles h2 { font: 590 1.55rem/1.2 var(--serif); letter-spacing: -.025em; }
+.principles h3 { font: 590 1.2rem/1.25 var(--serif); }
+.principles p, .principles li { color: var(--muted); font-size: 14px; line-height: 1.55; }
+.principles strong { color: var(--ink); }
+.principle-card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.move-routine { border-color: #d7e3c2; background: #edf2e2; }
+.move-routine ol, .principle-phases, .principle-reference { display: grid; gap: 12px; }
+.move-routine ol { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 11px 0 0; padding: 0; list-style: none; }
+.move-routine li { padding: 11px; border: 1px solid #dfe6d4; border-radius: 9px; background: #f9fbf3; }
+.move-routine p, .calculation-steps p { margin-top: 3px; }
+.principle-phases { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
+.principle-phases ul, .calculation-steps { margin: 9px 0 0; padding-left: 19px; }
+.principle-phases li + li, .calculation-steps li + li { margin-top: 7px; }
+.principle-reference { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+.rapid-tip { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px; border-radius: 8px; background: #eef2e5; }
+.rapid-tip svg { margin-top: 2px; color: #4a6342; }
+.piece-values { margin-block: 9px 12px; }
+.piece-values div, .exchange-step-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.piece-values div + div { border-top: 1px solid var(--line); }
+.piece-values dt { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+.piece-values img { width: 31px; height: 31px; }
+.piece-values dd { margin: 0; font-size: 13px; font-weight: 750; }
+.exchange > p { margin-top: 7px; }
+.exchange-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: start; gap: 17px; margin-top: 12px; }
+.exchange-board { padding-bottom: 9px; }
+.exchange-board .board-strip { font-size: 13px; font-weight: 750; }
+.exchange-controls { display: grid; gap: 12px; }
+.exchange-step { display: grid; gap: 5px; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: #f5f7ef; }
+.exchange-step-heading { color: var(--muted); font-size: 13px; }
+.exchange-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.exchange-actions .primary-button:disabled { opacity: .55; }
+.principle-practice { justify-self: start; min-height: 36px; }
+
 @media (max-width: 1150px) {
   .opening-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app-shell { grid-template-columns: 204px minmax(0, 1fr); }
@@ -471,14 +505,14 @@ button.notation:hover { border-color: #9caf83; }
   .profile { gap: 6px; font-size: 11px; }
   .profile strong { color: #eff5e9; }
   .profile small { color: #b8c6b8; font-size: 10px; }
-  .navigation { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .navigation { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .navigation button {
     flex-direction: column;
     justify-content: center;
     gap: 3px;
     min-height: 45px;
     padding: 4px 1px;
-    font-size: clamp(9px, 2.85vw, 11px);
+    font-size: clamp(9px, 2.6vw, 11px);
   }
   .navigation svg { width: 15px; height: 15px; }
   .nav-full { display: none; }
@@ -506,6 +540,9 @@ button.notation:hover { border-color: #9caf83; }
   .metric { padding: 9px; }
   .metric strong { font-size: 1.55rem; }
   .metric span { font-size: 11px; }
+  .principles { gap: 16px; }
+  .principle-card { padding: 13px; }
+  .move-routine ol, .principle-phases, .principle-reference, .exchange-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 430px) {
@@ -514,6 +551,10 @@ button.notation:hover { border-color: #9caf83; }
   .opening-art { flex-basis: 31px; height: 32px; }
   .opening-info strong { font-size: 11px; }
   .opening-info small { font-size: 10px; }
+}
+
+@media (max-width: 359px) {
+  .navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

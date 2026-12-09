@@ -6,6 +6,8 @@ Chesster ist ein deutschsprachiger Schachtrainer für **BanditOle** und Chess.co
 
 [Chesster auf GitHub Pages öffnen](https://flobra9-works.github.io/Chesster/). Der Lernfortschritt wird im jeweiligen Browser gespeichert.
 
+Unter **Schachprinzipien** findest du eine Routine für jeden Zug, eine Anleitung zum Variantenrechnen, Figurenwerte und ein Brettbeispiel, an dem du zwei Schlagreihenfolgen vergleichen kannst. [Schachprinzipien öffnen](https://flobra9-works.github.io/Chesster/#schachprinzipien)
+
 ## Lokal ausprobieren
 
 Voraussetzung ist Node.js 22 oder neuer mit npm.

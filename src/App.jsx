@@ -1,23 +1,32 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowRight, BarChart3, BookOpen, Check, ChevronRight, CircleCheck, Clock3,
+  ArrowRight, BarChart3, BookOpen, Check, ChevronRight, CircleCheck, Clock3, Compass,
   Crosshair, Flag, LibraryBig, RotateCcw, Swords, Target, TrendingUp,
 } from 'lucide-react';
 import { trainingProfile } from './analysis/games.js';
 import TrainingSession from './training/TrainingSession.jsx';
 import { LessonArt, LessonCards, OpeningCatalog, recommendedOpenings } from './training/LessonCatalog.jsx';
+import Principles from './training/Principles.jsx';
 import { cards, lessons, lessonsById, lessonsByPhase } from './training/lessons.js';
 import { phaseInfo } from './training/phases.js';
 import { completeLesson, dueCards, recordAnswer } from './training/progress.js';
 import { useProgress } from './training/useProgress.js';
 
 const navigation = [
+  { id: 'principles', label: 'Schachprinzipien', short: 'Prinzipien', icon: Compass },
   { id: 'opening', label: 'Eröffnungstraining', short: 'Eröffnung', icon: Crosshair },
   { id: 'middlegame', label: 'Mittelspieltraining', short: 'Mittelspiel', icon: Swords },
   { id: 'endgame', label: 'Endspieltraining', short: 'Endspiel', icon: Flag },
   { id: 'repertoire', label: 'Mein Repertoire', short: 'Repertoire', icon: LibraryBig },
   { id: 'progress', label: 'Lernfortschritt', short: 'Fortschritt', icon: BarChart3 },
 ];
+
+const principlesHash = '#schachprinzipien';
+const referencePages = {
+  principles: { title: 'Schachprinzipien', description: 'Prüfe Drohungen, rechne Varianten und zähle Abtäusche, bevor du ziehst.' },
+  repertoire: { title: 'Mein Repertoire', description: 'Fünf datenbasierte Empfehlungen pro Farbe für deine Rapid-Partien.' },
+  progress: { title: 'Lernfortschritt', description: 'Deine Übungen und die nächsten fälligen Züge.' },
+};
 
 const initialLessons = Object.fromEntries(Object.entries(lessonsByPhase).map(([phase, group]) => [phase, group[0].id]));
 
@@ -107,7 +116,7 @@ function ProgressView({ progress, due, now, onSelect }) {
 
 export default function App() {
   const { progress, setProgress, storageAvailable } = useProgress();
-  const [page, setPage] = useState('opening');
+  const [page, setPage] = useState(() => window.location.hash === principlesHash ? 'principles' : 'opening');
   const [activeLessons, setActiveLessons] = useState(initialLessons);
   const [mode, setMode] = useState('learn');
   const [review, setReview] = useState(null);
@@ -130,7 +139,26 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    function openLinkedPage() {
+      const opensPrinciples = window.location.hash === principlesHash;
+      if (!opensPrinciples && page !== 'principles') return;
+      setReview(null);
+      setPage(opensPrinciples ? 'principles' : 'opening');
+      setMode('learn');
+      window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('hashchange', openLinkedPage);
+    return () => window.removeEventListener('hashchange', openLinkedPage);
+  }, [page]);
+
   function goTo(nextPage) {
+    if (nextPage === 'principles') {
+      window.history.replaceState(window.history.state, '', principlesHash);
+    } else if (window.location.hash === principlesHash) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
     setPage(nextPage);
     setReview(null);
     setMode(nextPage === 'opening' ? 'learn' : 'practice');
@@ -166,11 +194,9 @@ export default function App() {
     setNow(answeredAt);
   }
 
-  const title = review ? 'Wiederholen' : phase?.title
-    ?? (page === 'progress' ? 'Lernfortschritt' : 'Mein Repertoire');
-  const subtitle = review ? 'Rufe gelernte Züge in einzelnen Stellungen ab.' : phase?.description
-    ?? (page === 'progress' ? 'Deine Übungen und die nächsten fälligen Züge.'
-      : 'Fünf datenbasierte Empfehlungen pro Farbe für deine Rapid-Partien.');
+  const pageInfo = phase ?? referencePages[page];
+  const title = review ? 'Wiederholen' : pageInfo.title;
+  const subtitle = review ? 'Rufe gelernte Züge in einzelnen Stellungen ab.' : pageInfo.description;
   const openingSelection = page === 'opening' ? [
     lesson,
     ...recommendedOpenings.filter(item => item.side === lesson.side && item !== lesson).slice(0, 1),
@@ -193,7 +219,7 @@ export default function App() {
         <main className="main-content">
           <div className="page-heading">
             <div><h1>{title}</h1><p>{subtitle}</p></div>
-            {!review && <ReviewButton count={pageDue.length} onClick={startReview} />}
+            {!review && page !== 'principles' && <ReviewButton count={pageDue.length} onClick={startReview} />}
             {review && <button className="text-button" type="button" onClick={() => goTo(page)}>Runde verlassen <ArrowRight size={16} /></button>}
           </div>
 
@@ -226,6 +252,7 @@ export default function App() {
             <OpeningCatalog activeLesson={activeLessons.opening} progress={progress} onSelect={openLesson} />
           )}
           {!review && page === 'progress' && <ProgressView progress={progress} due={due} now={now} onSelect={openLesson} />}
+          {page === 'principles' && <Principles onPractice={() => openLesson('loose-bishop')} />}
 
           <footer className="footer">
             {storageAvailable
