@@ -2,6 +2,10 @@
 
 Chesster ist ein deutschsprachiger Schachtrainer für **BanditOle** und Chess.com Rapid mit zehn Minuten Bedenkzeit. Das persönliche Ziel ist der Weg von etwa 500 auf 1500 Elo. Die App verbindet Eröffnungstraining mit Mittelspielaufgaben und Endspielen.
 
+## Online spielen
+
+[Chesster auf GitHub Pages öffnen](https://flobra9-works.github.io/Chesster/). Der Lernfortschritt wird im jeweiligen Browser gespeichert.
+
 ## Lokal ausprobieren
 
 Voraussetzung ist Node.js 22 oder neuer mit npm.
@@ -70,6 +74,10 @@ npm run test:e2e
 ```
 
 Playwright baut die Anwendung und testet den Produktionsstand auf Port 4173. Ein bereits installiertes Chromium lässt sich mit `CHESSTER_CHROMIUM=/pfad/zu/chromium npm run test:e2e` verwenden. Zum manuellen Testen des Builds starte nach `npm run build` den Preview-Server mit `npm run preview`.
+
+## GitHub Pages
+
+`npm run build:pages` erstellt den Produktionsbuild für den Pfad `/Chesster/`. GitHub Pages veröffentlicht den Inhalt des Branches `gh-pages` aus dem Stammverzeichnis. Für eine neue Veröffentlichung wird der Inhalt von `dist/` mit einer leeren Datei `.nojekyll` ins Stammverzeichnis dieses Branches übernommen.
 
 ## Grafiken und Schriften
 
