@@ -1,0 +1,467 @@
+{
+  "gamesByMonth": {
+    "2026-06": 1282,
+    "2026-08": 1119,
+    "2026-09": 1340,
+    "2026-10": 1509,
+    "2026-11": 1468
+  },
+  "games": 6718,
+  "minimumGames": 50,
+  "recommended": {
+    "w": [
+      "london",
+      "scotch",
+      "bishops-opening",
+      "italian",
+      "queens-gambit-white"
+    ],
+    "b": [
+      "pirc",
+      "caro-kann",
+      "open-game",
+      "sicilian",
+      "queens-gambit-accepted"
+    ]
+  },
+  "entries": {
+    "italian": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4"
+      ],
+      "wins": 134,
+      "draws": 9,
+      "losses": 121,
+      "games": 264,
+      "wilsonLower": 0.44759315
+    },
+    "spanish": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5"
+      ],
+      "wins": 44,
+      "draws": 2,
+      "losses": 50,
+      "games": 96,
+      "wilsonLower": 0.36218682
+    },
+    "scotch": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "d4"
+      ],
+      "wins": 63,
+      "draws": 6,
+      "losses": 47,
+      "games": 116,
+      "wilsonLower": 0.45252384
+    },
+    "vienna": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "e5",
+        "Nc3"
+      ],
+      "wins": 81,
+      "draws": 7,
+      "losses": 75,
+      "games": 163,
+      "wilsonLower": 0.42113387
+    },
+    "bishops-opening": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "e5",
+        "Bc4"
+      ],
+      "wins": 156,
+      "draws": 14,
+      "losses": 137,
+      "games": 307,
+      "wilsonLower": 0.4524651
+    },
+    "kings-gambit": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "e5",
+        "f4"
+      ],
+      "wins": 16,
+      "draws": 3,
+      "losses": 14,
+      "games": 33,
+      "wilsonLower": 0.32503782
+    },
+    "four-knights": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Nc3",
+        "Nf6"
+      ],
+      "wins": 44,
+      "draws": 8,
+      "losses": 37,
+      "games": 89,
+      "wilsonLower": 0.39291272
+    },
+    "alapin": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "c5",
+        "c3"
+      ],
+      "wins": 3,
+      "draws": 0,
+      "losses": 2,
+      "games": 5,
+      "wilsonLower": 0.23071993
+    },
+    "open-sicilian": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "c5",
+        "Nf3",
+        "d6",
+        "d4"
+      ],
+      "wins": 0,
+      "draws": 0,
+      "losses": 1,
+      "games": 1,
+      "wilsonLower": 0.0
+    },
+    "french-advance": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "e5"
+      ],
+      "wins": 2,
+      "draws": 0,
+      "losses": 6,
+      "games": 8,
+      "wilsonLower": 0.07147769
+    },
+    "french-exchange": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "exd5"
+      ],
+      "wins": 3,
+      "draws": 0,
+      "losses": 6,
+      "games": 9,
+      "wilsonLower": 0.1205816
+    },
+    "caro-advance": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "e5"
+      ],
+      "wins": 20,
+      "draws": 1,
+      "losses": 12,
+      "games": 33,
+      "wilsonLower": 0.43683143
+    },
+    "caro-exchange": {
+      "side": "w",
+      "sequence": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "exd5"
+      ],
+      "wins": 9,
+      "draws": 0,
+      "losses": 5,
+      "games": 14,
+      "wilsonLower": 0.38764005
+    },
+    "london": {
+      "side": "w",
+      "sequence": [
+        "d4",
+        "d5",
+        "Bf4"
+      ],
+      "wins": 109,
+      "draws": 11,
+      "losses": 54,
+      "games": 174,
+      "wilsonLower": 0.55255471
+    },
+    "queens-gambit-white": {
+      "side": "w",
+      "sequence": [
+        "d4",
+        "d5",
+        "c4"
+      ],
+      "wins": 64,
+      "draws": 5,
+      "losses": 54,
+      "games": 123,
+      "wilsonLower": 0.43276415
+    },
+    "colle": {
+      "side": "w",
+      "sequence": [
+        "d4",
+        "d5",
+        "Nf3",
+        "Nf6",
+        "e3"
+      ],
+      "wins": 3,
+      "draws": 0,
+      "losses": 3,
+      "games": 6,
+      "wilsonLower": 0.18761281
+    },
+    "english": {
+      "side": "w",
+      "sequence": [
+        "c4"
+      ],
+      "wins": 45,
+      "draws": 10,
+      "losses": 56,
+      "games": 111,
+      "wilsonLower": 0.31871701
+    },
+    "reti": {
+      "side": "w",
+      "sequence": [
+        "Nf3"
+      ],
+      "wins": 96,
+      "draws": 9,
+      "losses": 98,
+      "games": 203,
+      "wilsonLower": 0.40536707
+    },
+    "nimzo-larsen": {
+      "side": "w",
+      "sequence": [
+        "b3"
+      ],
+      "wins": 20,
+      "draws": 4,
+      "losses": 19,
+      "games": 43,
+      "wilsonLower": 0.32510826
+    },
+    "open-game": {
+      "side": "b",
+      "sequence": [
+        "e4",
+        "e5"
+      ],
+      "wins": 1147,
+      "draws": 130,
+      "losses": 1294,
+      "games": 2571,
+      "wilsonLower": 0.42700949
+    },
+    "sicilian": {
+      "side": "b",
+      "sequence": [
+        "e4",
+        "c5"
+      ],
+      "wins": 122,
+      "draws": 12,
+      "losses": 116,
+      "games": 250,
+      "wilsonLower": 0.4266892
+    },
+    "french": {
+      "side": "b",
+      "sequence": [
+        "e4",
+        "e6"
+      ],
+      "wins": 108,
+      "draws": 12,
+      "losses": 108,
+      "games": 228,
+      "wilsonLower": 0.40984586
+    },
+    "caro-kann": {
+      "side": "b",
+      "sequence": [
+        "e4",
+        "c6"
+      ],
+      "wins": 136,
+      "draws": 9,
+      "losses": 134,
+      "games": 279,
+      "wilsonLower": 0.42937241
+    },
+    "scandinavian": {
+      "side": "b",
+      "sequence": [
+        "e4",
+        "d5"
+      ],
+      "wins": 220,
+      "draws": 16,
+      "losses": 239,
+      "games": 475,
+      "wilsonLower": 0.41878948
+    },
+    "alekhine": {
+      "side": "b",
+      "sequence": [
+        "e4",
+        "Nf6"
+      ],
+      "wins": 47,
+      "draws": 10,
+      "losses": 73,
+      "games": 130,
+      "wilsonLower": 0.28401931
+    },
+    "pirc": {
+      "side": "b",
+      "sequence": [
+        "e4",
+        "d6"
+      ],
+      "wins": 74,
+      "draws": 10,
+      "losses": 59,
+      "games": 143,
+      "wilsonLower": 0.43620068
+    },
+    "modern": {
+      "side": "b",
+      "sequence": [
+        "e4",
+        "g6"
+      ],
+      "wins": 34,
+      "draws": 0,
+      "losses": 34,
+      "games": 68,
+      "wilsonLower": 0.38437864
+    },
+    "queens-gambit": {
+      "side": "b",
+      "sequence": [
+        "d4",
+        "d5",
+        "c4",
+        "e6"
+      ],
+      "wins": 6,
+      "draws": 1,
+      "losses": 7,
+      "games": 14,
+      "wilsonLower": 0.2138051
+    },
+    "queens-gambit-accepted": {
+      "side": "b",
+      "sequence": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4"
+      ],
+      "wins": 23,
+      "draws": 1,
+      "losses": 26,
+      "games": 50,
+      "wilsonLower": 0.32969435
+    },
+    "slav": {
+      "side": "b",
+      "sequence": [
+        "d4",
+        "d5",
+        "c4",
+        "c6"
+      ],
+      "wins": 8,
+      "draws": 0,
+      "losses": 10,
+      "games": 18,
+      "wilsonLower": 0.24559231
+    },
+    "kings-indian": {
+      "side": "b",
+      "sequence": [
+        "d4",
+        "Nf6",
+        "c4",
+        "g6"
+      ],
+      "wins": 0,
+      "draws": 0,
+      "losses": 2,
+      "games": 2,
+      "wilsonLower": 0.0
+    },
+    "dutch": {
+      "side": "b",
+      "sequence": [
+        "d4",
+        "f5"
+      ],
+      "wins": 7,
+      "draws": 1,
+      "losses": 10,
+      "games": 18,
+      "wilsonLower": 0.20304992
+    },
+    "modern-against-d4": {
+      "side": "b",
+      "sequence": [
+        "d4",
+        "g6"
+      ],
+      "wins": 18,
+      "draws": 2,
+      "losses": 21,
+      "games": 41,
+      "wilsonLower": 0.29889905
+    }
+  }
+}

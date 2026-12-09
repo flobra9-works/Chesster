@@ -57,7 +57,7 @@ export default function Board({ game, side, selected, targets, onSquare, hint, l
             aria-pressed={selected === square} aria-disabled={!interactive}
             tabIndex={index === focusIndex ? 0 : -1}
             onFocus={() => setFocusIndex(index)} onKeyDown={event => navigate(event, row, column)}
-            onClick={() => interactive && onSquare(square)}>
+            onClick={event => interactive && onSquare(square, event.currentTarget)}>
             {piece && <img className={moved ? 'piece moving' : 'piece'}
               key={moved ? lastMove.san : 'still'}
               src={pieceUrl(piece.color, piece.type)} alt="" draggable="false"

@@ -1,20 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight, BarChart3, BookOpen, Check, ChevronRight, CircleCheck, Clock3,
-  Crosshair, LibraryBig, RotateCcw, Target, TrendingUp,
+  Crosshair, Flag, LibraryBig, RotateCcw, Swords, Target, TrendingUp,
 } from 'lucide-react';
 import { trainingProfile } from './analysis/games.js';
 import TrainingSession from './training/TrainingSession.jsx';
-import { pieceUrl } from './training/Board.jsx';
-import { cards, lessons, lessonsById, sideName } from './training/lessons.js';
+import { LessonArt, LessonCards, OpeningCatalog, recommendedOpenings } from './training/LessonCatalog.jsx';
+import { cards, lessons, lessonsById, lessonsByPhase } from './training/lessons.js';
+import { phaseInfo } from './training/phases.js';
 import { completeLesson, dueCards, recordAnswer } from './training/progress.js';
 import { useProgress } from './training/useProgress.js';
 
 const navigation = [
-  { id: 'training', label: 'Eröffnungstraining', icon: Crosshair },
-  { id: 'repertoire', label: 'Mein Repertoire', icon: LibraryBig },
-  { id: 'progress', label: 'Lernfortschritt', icon: BarChart3 },
+  { id: 'opening', label: 'Eröffnungstraining', short: 'Eröffnung', icon: Crosshair },
+  { id: 'middlegame', label: 'Mittelspieltraining', short: 'Mittelspiel', icon: Swords },
+  { id: 'endgame', label: 'Endspieltraining', short: 'Endspiel', icon: Flag },
+  { id: 'repertoire', label: 'Mein Repertoire', short: 'Repertoire', icon: LibraryBig },
+  { id: 'progress', label: 'Lernfortschritt', short: 'Fortschritt', icon: BarChart3 },
 ];
+
+const initialLessons = Object.fromEntries(Object.entries(lessonsByPhase).map(([phase, group]) => [phase, group[0].id]));
 
 const dateFormat = new Intl.DateTimeFormat('de-AT', {
   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
@@ -23,16 +28,17 @@ const dateFormat = new Intl.DateTimeFormat('de-AT', {
 function Sidebar({ page, onNavigate }) {
   return (
     <aside className="sidebar">
-      <button type="button" className="brand" onClick={() => onNavigate('training')} aria-label="Chesster – Eröffnungstraining">
+      <button type="button" className="brand" onClick={() => onNavigate('opening')} aria-label="Chesster – Eröffnungstraining">
         <span className="brand-symbol" aria-hidden="true">♞</span>
         <span>Chesster<span className="brand-period">.</span></span>
       </button>
       <nav className="navigation" aria-label="Hauptnavigation">
         <p>Training</p>
-        {navigation.map(({ id, label, icon: Icon }) => (
+        {navigation.map(({ id, label, short, icon: Icon }) => (
           <button type="button" key={id} onClick={() => onNavigate(id)}
-            aria-current={page === id ? 'page' : undefined}>
-            <Icon size={19} aria-hidden="true" /><span>{label}</span>
+            aria-current={page === id ? 'page' : undefined} aria-label={label}>
+            <Icon size={19} aria-hidden="true" />
+            <span className="nav-full">{label}</span><span className="nav-short" aria-hidden="true">{short}</span>
             {page === id && <ChevronRight className="nav-chevron" size={16} aria-hidden="true" />}
           </button>
         ))}
@@ -58,27 +64,6 @@ function ReviewButton({ count, onClick }) {
   );
 }
 
-function OpeningCards({ activeLesson, progress, onSelect }) {
-  return (
-    <div className="opening-grid">
-      {lessons.map(lesson => {
-        const active = lesson.id === activeLesson;
-        const complete = progress.completedLessons.includes(lesson.id);
-        return (
-          <button key={lesson.id} type="button" className={`opening-card ${active ? 'opening-active' : ''}`}
-            onClick={() => onSelect(lesson.id)} aria-current={active ? 'true' : undefined}>
-            <span className={`opening-art ${lesson.theme}`}><img src={pieceUrl(lesson.side, lesson.piece)} alt="" /></span>
-            <span className="opening-info"><strong>{lesson.name}</strong>
-              <small>{sideName(lesson.side)} <span aria-hidden="true">·</span> {lesson.cards.length} Übungszüge</small>
-            </span>
-            {complete ? <CircleCheck size={17} aria-label="Abgeschlossen" /> : <ChevronRight size={17} aria-hidden="true" />}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function ProgressView({ progress, due, now, onSelect }) {
   const started = cards.filter(card => progress.cards[card.id]);
   const answers = started.map(card => progress.cards[card.id]);
@@ -96,20 +81,25 @@ function ProgressView({ progress, due, now, onSelect }) {
       <section className="progress-list">
         <h2>Wiederholungsplan</h2>
         <p>Neue und fällige Stellungen warten in der Wiederholungsrunde auf dich.</p>
-        {lessons.map(lesson => {
-          const count = due.filter(card => card.lessonId === lesson.id).length;
-          const upcoming = lesson.cards.map(card => progress.cards[card.id]?.dueAt)
-            .filter(date => date > now).sort((a, b) => a - b)[0];
-          return (
-            <button type="button" className="progress-row" key={lesson.id} onClick={() => onSelect(lesson.id)}>
-              <span className={`opening-art ${lesson.theme}`}><img src={pieceUrl(lesson.side, lesson.piece)} alt="" /></span>
-              <span><strong>{lesson.name}</strong><small>{count
-                ? `${count} ${count === 1 ? 'Zug' : 'Züge'} bereit`
-                : `Nächste Wiederholung am ${dateFormat.format(upcoming)}`}</small></span>
-              <ChevronRight size={18} />
-            </button>
-          );
-        })}
+        {Object.entries(lessonsByPhase).map(([phase, group]) => (
+          <div key={phase} className="progress-phase">
+            <h3>{phaseInfo[phase].name}</h3>
+            {group.map(lesson => {
+              const count = due.filter(card => card.lessonId === lesson.id).length;
+              const upcoming = lesson.cards.map(card => progress.cards[card.id]?.dueAt)
+                .filter(date => date > now).sort((a, b) => a - b)[0];
+              return (
+                <button type="button" className="progress-row" key={lesson.id} onClick={() => onSelect(lesson.id)}>
+                  <LessonArt lesson={lesson} />
+                  <span><strong>{lesson.name}</strong><small>{count
+                    ? `${count} ${count === 1 ? 'Zug' : 'Züge'} bereit`
+                    : `Nächste Wiederholung am ${dateFormat.format(upcoming)}`}</small></span>
+                  <ChevronRight size={18} />
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </section>
     </>
   );
@@ -117,15 +107,17 @@ function ProgressView({ progress, due, now, onSelect }) {
 
 export default function App() {
   const { progress, setProgress, storageAvailable } = useProgress();
-  const [page, setPage] = useState('training');
-  const [lessonId, setLessonId] = useState(lessons[0].id);
+  const [page, setPage] = useState('opening');
+  const [activeLessons, setActiveLessons] = useState(initialLessons);
   const [mode, setMode] = useState('learn');
   const [review, setReview] = useState(null);
   const [session, setSession] = useState(0);
   const [now, setNow] = useState(Date.now);
   const due = dueCards(cards, progress, now);
+  const phase = phaseInfo[page];
+  const pageDue = phase ? due.filter(card => lessonsById[card.lessonId].phase === page) : due;
   const reviewCard = review?.queue[review.index];
-  const lesson = lessonsById[reviewCard?.lessonId ?? lessonId];
+  const lesson = lessonsById[reviewCard?.lessonId ?? activeLessons[page]];
   const reviewComplete = review && !reviewCard;
 
   useEffect(() => {
@@ -141,30 +133,31 @@ export default function App() {
   function goTo(nextPage) {
     setPage(nextPage);
     setReview(null);
+    setMode(nextPage === 'opening' ? 'learn' : 'practice');
     window.scrollTo(0, 0);
   }
 
-  function openLesson(id, nextMode = 'learn') {
-    setLessonId(id);
-    setMode(nextMode);
+  function openLesson(id) {
+    const nextPage = lessonsById[id].phase;
+    setActiveLessons(current => ({ ...current, [nextPage]: id }));
     setSession(number => number + 1);
-    goTo('training');
+    goTo(nextPage);
   }
 
   function startReview() {
-    const queue = dueCards(cards, progress, Date.now());
-    if (!queue.length) return;
-    goTo('training');
-    setReview({ queue, index: 0 });
+    if (!pageDue.length) return;
+    setReview({ queue: pageDue, index: 0 });
+    window.scrollTo(0, 0);
   }
 
   function next() {
     if (reviewCard) {
       setReview({ ...review, index: review.index + 1 });
+      window.scrollTo(0, 0);
       return;
     }
-    const index = lessons.indexOf(lesson);
-    openLesson(lessons[(index + 1) % lessons.length].id);
+    const group = lessonsByPhase[page];
+    openLesson(group[(group.indexOf(lesson) + 1) % group.length].id);
   }
 
   function saveAnswer(cardId, correct) {
@@ -173,12 +166,16 @@ export default function App() {
     setNow(answeredAt);
   }
 
-  const title = page === 'progress' ? 'Lernfortschritt' : page === 'repertoire' ? 'Mein Repertoire'
-    : review ? 'Wiederholen' : 'Eröffnungstraining';
-  const subtitle = page === 'progress' ? 'Deine Übungen und die nächsten fälligen Züge.'
-    : page === 'repertoire' ? 'Vier Einstiege für Weiß und Schwarz in deinen Rapid-Partien.'
-      : review ? 'Rufe gelernte Züge in einzelnen Stellungen ab.'
-        : 'Verstehe die ersten Züge und spiele sie aus dem Gedächtnis.';
+  const title = review ? 'Wiederholen' : phase?.title
+    ?? (page === 'progress' ? 'Lernfortschritt' : 'Mein Repertoire');
+  const subtitle = review ? 'Rufe gelernte Züge in einzelnen Stellungen ab.' : phase?.description
+    ?? (page === 'progress' ? 'Deine Übungen und die nächsten fälligen Züge.'
+      : 'Fünf datenbasierte Empfehlungen pro Farbe für deine Rapid-Partien.');
+  const openingSelection = page === 'opening' ? [
+    lesson,
+    ...recommendedOpenings.filter(item => item.side === lesson.side && item !== lesson).slice(0, 1),
+    ...recommendedOpenings.filter(item => item.side !== lesson.side).slice(0, 2),
+  ] : [];
 
   return (
     <div className="app-shell">
@@ -196,35 +193,39 @@ export default function App() {
         <main className="main-content">
           <div className="page-heading">
             <div><h1>{title}</h1><p>{subtitle}</p></div>
-            {!review && <ReviewButton count={due.length} onClick={startReview} />}
-            {review && <button className="text-button" type="button" onClick={() => goTo('training')}>Zum Training <ArrowRight size={16} /></button>}
+            {!review && <ReviewButton count={pageDue.length} onClick={startReview} />}
+            {review && <button className="text-button" type="button" onClick={() => goTo(page)}>Runde verlassen <ArrowRight size={16} /></button>}
           </div>
 
-          {page === 'training' && (reviewComplete ? (
+          {(phase || review) && (reviewComplete ? (
             <section className="round-complete">
               <CircleCheck size={36} /><h2>Wiederholungsrunde abgeschlossen</h2>
               <p>{review.queue.length} {review.queue.length === 1 ? 'Stellung geübt' : 'Stellungen geübt'}. Deine nächsten Termine stehen im Lernfortschritt.</p>
               <button className="primary-button" type="button" onClick={() => goTo('progress')}>Zum Lernfortschritt <ArrowRight size={19} /></button>
             </section>
           ) : (
-            <TrainingSession key={reviewCard ? reviewCard.id : `${session}:${lessonId}:${mode}`}
+            <TrainingSession key={reviewCard ? reviewCard.id : `${session}:${lesson.id}:${mode}`}
               lesson={lesson} mode={review ? 'practice' : mode} onMode={setMode}
               review={reviewCard} reviewIndex={review?.index} reviewLength={review?.queue.length}
               onAnswer={saveAnswer} onNext={next}
               onComplete={id => setProgress(current => completeLesson(current, id))} />
           ))}
 
-          {(page === 'repertoire' || (page === 'training' && !review)) && (
-            <section className="openings" aria-label="Eröffnungen">
-              {page === 'training' && <div className="section-heading">
-                <h2>Dein Repertoire</h2>
-                <button type="button" className="text-button" onClick={() => goTo('repertoire')}>Alle Eröffnungen <ChevronRight size={16} /></button>
-              </div>}
-              <OpeningCards activeLesson={lessonId} progress={progress} onSelect={openLesson} />
+          {!review && phase && (
+            <section className="openings" aria-label={phase.listTitle}>
+              <div className="section-heading">
+                <h2>{phase.listTitle}</h2>
+                {page === 'opening' && <button type="button" className="text-button" onClick={() => goTo('repertoire')}>Alle Eröffnungen <ChevronRight size={16} /></button>}
+              </div>
+              <LessonCards lessons={page === 'opening' ? openingSelection : lessonsByPhase[page]}
+                activeLesson={lesson.id} progress={progress} onSelect={openLesson} />
             </section>
           )}
 
-          {page === 'progress' && <ProgressView progress={progress} due={due} now={now} onSelect={openLesson} />}
+          {!review && page === 'repertoire' && (
+            <OpeningCatalog activeLesson={activeLessons.opening} progress={progress} onSelect={openLesson} />
+          )}
+          {!review && page === 'progress' && <ProgressView progress={progress} due={due} now={now} onSelect={openLesson} />}
 
           <footer className="footer">
             {storageAvailable
