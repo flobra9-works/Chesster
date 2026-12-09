@@ -1,6 +1,6 @@
 {
   "name": "chesster",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,8 @@
     "chess.js": "^1.4.0",
     "lucide-react": "^0.577.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "stockfish": "18.0.6"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

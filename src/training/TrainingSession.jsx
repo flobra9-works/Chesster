@@ -4,7 +4,7 @@ import {
   Crosshair, Lightbulb, RotateCcw, Target,
 } from 'lucide-react';
 import Board, { pieceUrl } from './Board.jsx';
-import { acceptsMove, germanSAN, positionAt, sideName } from './lessons.js';
+import { acceptsMove, positionAt, sideName } from './lessons.js';
 import { phaseInfo } from './phases.js';
 import { openingSampleLabel, openingWinLabel } from './LessonCatalog.jsx';
 import stats from './opening-stats.json';
@@ -12,13 +12,13 @@ import stats from './opening-stats.json';
 const initialState = ply => ({
   ply, selected: null, lastMove: null, feedback: null, rated: false, hint: false, promotions: [],
 });
-const promotionNames = { q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer' };
-const moveLabel = move => `${move.moveNumber}${move.color === 'w' ? '.' : '…'} ${germanSAN(move.san)}`;
+const promotionNames = { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' };
+const moveLabel = move => `${move.moveNumber}${move.color === 'w' ? '.' : '…'} ${move.san}`;
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function MoveLine({ moves, ply, learning, lastMove, onJump }) {
   return (
-    <ol className="move-line" aria-label="Zugfolge">
+    <ol className="move-line" aria-label="Move sequence">
       {moves.map((move, index) => {
         const visible = learning || index < ply;
         return (
@@ -28,10 +28,10 @@ function MoveLine({ moves, ply, learning, lastMove, onJump }) {
               <button type="button" className={`notation ${index === ply ? 'current' : ''}`}
                 onClick={() => onJump(index)}
                 aria-current={index === ply ? 'step' : undefined}
-                aria-label={`Zur Stellung vor ${moveLabel(move)}`}>
-                {germanSAN(move.san)}
+                aria-label={`Go to position before ${moveLabel(move)}`}>
+                {move.san}
               </button>
-            ) : <span className={`notation ${index === ply ? 'current' : ''}`}>{visible ? germanSAN(index === ply - 1 && lastMove ? lastMove.san : move.san) : '·'}</span>}
+            ) : <span className={`notation ${index === ply ? 'current' : ''}`}>{visible ? (index === ply - 1 && lastMove ? lastMove.san : move.san) : '·'}</span>}
           </li>
         );
       })}
@@ -87,7 +87,7 @@ export default function TrainingSession({
   function submit(move) {
     if (acceptsMove(lesson, ply, move)) {
       grade(true);
-      const played = move.san === next.san ? next : { ...move, explanation: 'Dieser Zug setzt ebenfalls matt.' };
+      const played = move.san === next.san ? next : { ...move, explanation: 'This move also checkmates.' };
       play(played, !learning);
       return;
     }
@@ -96,8 +96,8 @@ export default function TrainingSession({
       ...state, selected: null, promotions: [], rated: true,
       feedback: {
         type: 'error',
-        text: opening ? 'Der Zug ist legal. Gesucht ist der Zug aus dieser Eröffnungsvariante. Versuch es noch einmal.'
-          : 'Der Zug ist legal. Gesucht ist ein Zug aus der Lösung dieser Stellung. Versuch es noch einmal.',
+        text: opening ? 'That move is legal. Try the move from this opening line.'
+          : 'That move is legal. Try a move from the solution to this position.',
       },
     });
   }
@@ -135,19 +135,19 @@ export default function TrainingSession({
 
   const otherSide = lesson.side === 'w' ? 'b' : 'w';
   const instruction = done
-    ? review ? 'Stellung gelöst' : 'Lektion abgeschlossen'
+    ? review ? 'Position solved' : 'Lesson complete'
     : learning ? next.title
-      : waiting ? `${sideName(otherSide)} zieht …` : 'Finde den nächsten Zug';
+      : waiting ? `${sideName(otherSide)} is moving…` : 'Find the next move';
   const stepCount = review ? reviewLength : endPly;
   const step = review ? reviewIndex + Number(done) : ply;
 
   return (
     <div className="training-layout">
-      <section className="board-card" aria-label="Spielbereich">
+      <section className="board-card" aria-label="Board area">
         {!opening && <p className="board-prompt">{lesson.description}</p>}
         <div className="board-strip">
           <span className="board-side"><span className={`side-dot side-${otherSide}`} />{sideName(otherSide)}</span>
-          <span className="board-caption">Gegenseite</span>
+          <span className="board-caption">Opponent</span>
         </div>
         <div className="board-frame">
           <Board game={game} side={lesson.side} selected={selected} targets={legalMoves.map(move => move.to)}
@@ -155,11 +155,11 @@ export default function TrainingSession({
             lastMove={lastMove} interactive={!done && !waiting && !promotions.length} />
         </div>
         {promotions.length > 0 && (
-          <div className="promotion-picker" role="group" aria-label="Bauernumwandlung"
+          <div className="promotion-picker" role="group" aria-label="Pawn promotion"
             onKeyDown={event => {
               if (event.key === 'Escape') cancelPromotion();
             }}>
-            <strong>Umwandeln in</strong>
+            <strong>Promote to</strong>
             <div className="promotion-options">
               {promotions.map((move, index) => (
                 <button key={move.promotion} type="button" autoFocus={index === 0}
@@ -168,28 +168,28 @@ export default function TrainingSession({
                     promotionTrigger.current?.focus();
                   }}><img src={pieceUrl(move.color, move.promotion)} alt="" /></button>
               ))}
-              <button type="button" onClick={cancelPromotion}>Abbrechen</button>
+              <button type="button" onClick={cancelPromotion}>Cancel</button>
             </div>
           </div>
         )}
         <div className="board-strip">
           <span className="board-side"><span className={`side-dot side-${lesson.side}`} />{sideName(lesson.side)}</span>
-          <span className="player-tag">Du</span>
+          <span className="player-tag">You</span>
         </div>
       </section>
 
-      <section className="lesson-panel" aria-label="Aktuelle Lektion">
+      <section className="lesson-panel" aria-label="Current lesson">
         {review ? (
-          <div className="review-label"><RotateCcw size={17} /> Wiederholung {reviewIndex + 1} / {reviewLength}</div>
+          <div className="review-label"><RotateCcw size={17} /> Review {reviewIndex + 1} / {reviewLength}</div>
         ) : (
-          <div className="mode-switch" role="group" aria-label="Trainingsmodus">
-            <button type="button" aria-pressed={learning} onClick={() => onMode('learn')}><BookOpen size={17} /> Lernen</button>
-            <button type="button" aria-pressed={!learning} onClick={() => onMode('practice')}><Crosshair size={17} /> Üben</button>
+          <div className="mode-switch" role="group" aria-label="Training mode">
+            <button type="button" aria-pressed={learning} onClick={() => onMode('learn')}><BookOpen size={17} /> Learn</button>
+            <button type="button" aria-pressed={!learning} onClick={() => onMode('practice')}><Crosshair size={17} /> Practice</button>
           </div>
         )}
 
         <div className="lesson-heading">
-          <div className="lesson-meta"><span className="eco">{lesson.eco ?? phaseInfo[lesson.phase].badge}</span><span>{sideName(lesson.side)} am Brett</span></div>
+          <div className="lesson-meta"><span className="eco">{lesson.eco ?? phaseInfo[lesson.phase].badge}</span><span>{sideName(lesson.side)} at the board</span></div>
           <h2>{lesson.name}</h2>
           <p className={opening ? undefined : "desktop-task"}>{lesson.description}</p>
           {openingStat && <p className="lesson-stat">
@@ -199,10 +199,10 @@ export default function TrainingSession({
 
         <div className="lesson-progress">
           <div className="progress-label">
-            <span>{review ? 'Wiederholungsrunde' : 'Lektionsfortschritt'}</span>
+            <span>{review ? 'Review session' : 'Lesson progress'}</span>
             <strong>{step} / {stepCount}</strong>
           </div>
-          <progress value={step} max={stepCount} aria-label={review ? 'Wiederholungsrunde' : 'Lektionsfortschritt'} />
+          <progress value={step} max={stepCount} aria-label={review ? 'Review session' : 'Lesson progress'} />
         </div>
 
         <div className="instruction">
@@ -211,16 +211,16 @@ export default function TrainingSession({
           </span>
           <div className="instruction-copy" aria-live="polite">
             <div className="instruction-kicker">
-              {done ? 'Geschafft' : learning ? `Zug ${moveLabel(next)}` : `${sideName(game.turn())} am Zug`}
+              {done ? 'Complete' : learning ? `Move ${moveLabel(next)}` : `${sideName(game.turn())} to move`}
             </div>
             <h3>{instruction}</h3>
             <p>{done
-              ? review ? 'Die nächste Wiederholung richtet sich nach deinem ersten Versuch.'
-                : learning ? 'Jetzt kannst du die Aufgabe selbst lösen.'
-                  : 'Deine Antworten wurden für die nächste Wiederholung eingeplant.'
+              ? review ? 'Your first attempt determines when this position is due for review.'
+                : learning ? 'Now try the position on your own.'
+                  : 'Your answers have been scheduled for review.'
               : learning ? next.explanation
-                : waiting ? 'Chesster spielt den Gegenzug.'
-                  : 'Wähle eine Figur und dann ihr Zielfeld.'}
+                : waiting ? 'Chesster is playing the reply.'
+                  : 'Select a piece, then select its destination.'}
             </p>
           </div>
         </div>
@@ -232,28 +232,28 @@ export default function TrainingSession({
 
         {!review && (
           <div className="notation-area">
-            <h3>Zugfolge</h3>
+            <h3>Move sequence</h3>
             <MoveLine moves={lesson.plies} ply={ply} learning={learning} lastMove={lastMove} onJump={jump} />
           </div>
         )}
 
         <div className="session-actions">
           {learning && <button type="button" className="icon-button" disabled={ply === 0}
-            aria-label="Vorherige Stellung" title="Vorherige Stellung" onClick={() => jump(ply - 1)}><ArrowLeft size={19} /></button>}
+            aria-label="Previous position" title="Previous position" onClick={() => jump(ply - 1)}><ArrowLeft size={19} /></button>}
           {!review && <button type="button" className="icon-button" disabled={ply === 0 && !feedback}
-            aria-label="Neu starten" title="Neu starten" onClick={() => jump(0)}><RotateCcw size={18} /></button>}
+            aria-label="Restart" title="Restart" onClick={() => jump(0)}><RotateCcw size={18} /></button>}
           {done ? (
             <button type="button" className="primary-button session-primary" onClick={learning ? () => onMode('practice') : onNext}>
-              {learning ? 'Jetzt üben' : review && reviewIndex + 1 === reviewLength ? 'Runde abschließen' : review ? 'Nächste Stellung' : phaseInfo[lesson.phase].nextLabel}
+              {learning ? 'Practice now' : review && reviewIndex + 1 === reviewLength ? 'Finish review' : review ? 'Next position' : phaseInfo[lesson.phase].nextLabel}
               <ArrowRight size={19} />
             </button>
           ) : learning ? (
             <button type="button" className="primary-button session-primary" onClick={() => play(next)}>
-              Nächster Zug <ChevronRight size={19} />
+              Next move <ChevronRight size={19} />
             </button>
           ) : (
             <button type="button" className="secondary-button session-primary" onClick={showHint} disabled={waiting || hint || promotions.length > 0}>
-              <Lightbulb size={18} /> Tipp anzeigen
+              <Lightbulb size={18} /> Show hint
             </button>
           )}
         </div>

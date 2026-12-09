@@ -478,6 +478,71 @@ button.notation:hover { border-color: #9caf83; }
 .exchange-actions .primary-button:disabled { opacity: .55; }
 .principle-practice { justify-self: start; min-height: 36px; }
 
+.game-library { display: grid; gap: 20px; }
+.game-library-toolbar, .game-review-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.game-library-toolbar {
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.game-library-toolbar p, .game-review-heading p { margin-top: 3px; color: var(--muted); font-size: 13px; }
+.game-review-heading { margin-bottom: 12px; }
+.game-review-heading h2 { font: 590 1.65rem/1.2 var(--serif); overflow-wrap: anywhere; }
+.game-panel h3 { font-size: 15px; }
+.game-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 136px;
+  margin-top: 7px;
+  padding: 4px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.game-moves button { padding-inline: 5px; }
+.game-controls, .stockfish-actions, .archive-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.game-controls span, .archive-pagination span { color: var(--muted); font-size: 12px; font-weight: 750; }
+.game-controls .icon-button, .archive-pagination .icon-button { min-width: 37px; min-height: 37px; }
+.stockfish-panel { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.stockfish-panel h3 { display: flex; align-items: center; gap: 6px; }
+.stockfish-panel p { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.stockfish-panel p.engine-note { font-size: 12px; }
+.engine-note a { color: #405b3b; }
+.stockfish-panel .position-evaluation { padding: 9px; border-radius: 8px; background: #edf2e2; color: var(--ink); }
+.position-evaluation span { display: block; margin-top: 2px; }
+.turning-points { display: grid; gap: 5px; }
+.turning-points h4 { margin: 0; font-size: 13px; }
+.turning-point { padding: 7px; border: 1px solid var(--line); border-radius: 6px; background: #f5f7ef; text-align: left; font-size: 12px; }
+.turning-point span { display: block; margin-top: 2px; color: var(--muted); }
+.turning-point:hover, .archive-game:hover { border-color: #9caf83; }
+.archive-games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.archive-game {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  text-align: left;
+}
+.archive-game[aria-pressed='true'] { border-color: #a6b790; background: #edf2e2; }
+.archive-game strong { font-size: 13px; overflow-wrap: anywhere; }
+.archive-game small { display: block; color: var(--muted); font-size: 11px; }
+.game-outcome { padding: 3px 5px; border-radius: 4px; background: #eceee6; color: #435743; font-size: 11px; font-weight: 800; }
+.game-outcome.win { background: #e4efd7; color: #35562a; }
+.game-outcome.loss { background: #f6e8df; color: #713e2e; }
+
 @media (max-width: 1150px) {
   .opening-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app-shell { grid-template-columns: 204px minmax(0, 1fr); }
@@ -505,7 +570,7 @@ button.notation:hover { border-color: #9caf83; }
   .profile { gap: 6px; font-size: 11px; }
   .profile strong { color: #eff5e9; }
   .profile small { color: #b8c6b8; font-size: 10px; }
-  .navigation { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .navigation { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .navigation button {
     flex-direction: column;
     justify-content: center;
@@ -543,6 +608,7 @@ button.notation:hover { border-color: #9caf83; }
   .principles { gap: 16px; }
   .principle-card { padding: 13px; }
   .move-routine ol, .principle-phases, .principle-reference, .exchange-layout { grid-template-columns: minmax(0, 1fr); }
+  .archive-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 430px) {
@@ -551,10 +617,6 @@ button.notation:hover { border-color: #9caf83; }
   .opening-art { flex-basis: 31px; height: 32px; }
   .opening-info strong { font-size: 11px; }
   .opening-info small { font-size: 10px; }
-}
-
-@media (max-width: 359px) {
-  .navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

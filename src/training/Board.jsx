@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { sideName } from './lessons.js';
 
 const files = 'abcdefgh';
-const pieceNames = { k: 'König', q: 'Dame', r: 'Turm', b: 'Läufer', n: 'Springer', p: 'Bauer' };
+const pieceNames = { k: 'King', q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight', p: 'Pawn' };
 
 export const pieceUrl = (color, type) => `${import.meta.env.BASE_URL}pieces/${color}${type.toUpperCase()}.png`;
 
@@ -14,7 +14,7 @@ function coordinates(square, side) {
 
 const arrowKeys = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
 
-export default function Board({ game, side, selected, targets, onSquare, hint, lastMove, interactive }) {
+export default function Board({ game, side, selected, targets = [], onSquare, hint, lastMove, interactive }) {
   const buttons = useRef([]);
   const [focusIndex, setFocusIndex] = useState(0);
   const position = game.board();
@@ -32,7 +32,7 @@ export default function Board({ game, side, selected, targets, onSquare, hint, l
   }
 
   return (
-    <div className="board" role="group" aria-label="Schachbrett. Pfeiltasten wechseln das Feld."
+    <div className="board" role="group" aria-label="Chessboard. Use the arrow keys to navigate squares."
       aria-disabled={!interactive}>
       {ranks.flatMap((rank, row) => rank.map((piece, column) => {
         const file = displayFiles[column];

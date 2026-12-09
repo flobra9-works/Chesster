@@ -30,7 +30,7 @@ export const lessonsByPhase = Object.fromEntries(Object.keys(lessonGroups).map(p
 ));
 export const cards = lessons.flatMap(lesson => lesson.cards);
 export const lessonsById = Object.fromEntries(lessons.map(lesson => [lesson.id, lesson]));
-export const sideName = color => color === 'w' ? 'Weiß' : 'Schwarz';
+export const sideName = color => color === 'w' ? 'White' : 'Black';
 
 export function positionAt(lesson, ply, lastMove) {
   return new Chess(lastMove?.after ?? lesson.plies[ply]?.before ?? lesson.plies.at(-1).after);
@@ -39,10 +39,4 @@ export function positionAt(lesson, ply, lastMove) {
 export function acceptsMove(lesson, ply, move) {
   if (move.san === lesson.plies[ply].san) return true;
   return lesson.goal === 'mate' && ply === lesson.plies.length - 1 && new Chess(move.after).isCheckmate();
-}
-
-const germanPieces = { B: 'L', N: 'S', R: 'T', Q: 'D', K: 'K' };
-
-export function germanSAN(san) {
-  return san.replace(/[BNRQK]/g, piece => germanPieces[piece]);
 }

@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import {
   ArrowRight, BarChart3, BookOpen, Check, ChevronRight, CircleCheck, Clock3, Compass,
-  Crosshair, Flag, LibraryBig, RotateCcw, Swords, Target, TrendingUp,
+  Crosshair, Flag, History, LibraryBig, RotateCcw, Swords, Target, TrendingUp,
 } from 'lucide-react';
 import { trainingProfile } from './analysis/games.js';
 import TrainingSession from './training/TrainingSession.jsx';
@@ -12,36 +12,47 @@ import { phaseInfo } from './training/phases.js';
 import { completeLesson, dueCards, recordAnswer } from './training/progress.js';
 import { useProgress } from './training/useProgress.js';
 
+const GameLibrary = lazy(() => import('./analysis/GameLibrary.jsx'));
+
 const navigation = [
-  { id: 'principles', label: 'Schachprinzipien', short: 'Prinzipien', icon: Compass },
-  { id: 'opening', label: 'Eröffnungstraining', short: 'Eröffnung', icon: Crosshair },
-  { id: 'middlegame', label: 'Mittelspieltraining', short: 'Mittelspiel', icon: Swords },
-  { id: 'endgame', label: 'Endspieltraining', short: 'Endspiel', icon: Flag },
-  { id: 'repertoire', label: 'Mein Repertoire', short: 'Repertoire', icon: LibraryBig },
-  { id: 'progress', label: 'Lernfortschritt', short: 'Fortschritt', icon: BarChart3 },
+  { id: 'games', label: 'My Games', short: 'My Games', icon: History },
+  { id: 'principles', label: 'Chess Principles', short: 'Principles', icon: Compass },
+  { id: 'opening', label: 'Opening Training', short: 'Openings', icon: Crosshair },
+  { id: 'middlegame', label: 'Middlegame Training', short: 'Middlegame', icon: Swords },
+  { id: 'endgame', label: 'Endgame Training', short: 'Endgame', icon: Flag },
+  { id: 'repertoire', label: 'My Repertoire', short: 'Repertoire', icon: LibraryBig },
+  { id: 'progress', label: 'Progress', short: 'Progress', icon: BarChart3 },
 ];
 
-const principlesHash = '#schachprinzipien';
+const sharedLinks = { games: '#games', principles: '#principles' };
+
+function linkedPage() {
+  const hash = window.location.hash;
+  if (hash === '#schachprinzipien') return 'principles';
+  return Object.keys(sharedLinks).find(page => sharedLinks[page] === hash);
+}
+
 const referencePages = {
-  principles: { title: 'Schachprinzipien', description: 'Prüfe Drohungen, rechne Varianten und zähle Abtäusche, bevor du ziehst.' },
-  repertoire: { title: 'Mein Repertoire', description: 'Fünf datenbasierte Empfehlungen pro Farbe für deine Rapid-Partien.' },
-  progress: { title: 'Lernfortschritt', description: 'Deine Übungen und die nächsten fälligen Züge.' },
+  games: { title: 'My Games', description: 'Replay your Chess.com games and find turning points with Stockfish.' },
+  principles: { title: 'Chess Principles', description: 'Spot threats, calculate lines, and count exchanges before you move.' },
+  repertoire: { title: 'My Repertoire', description: 'Five data-based opening recommendations per color for your rapid games.' },
+  progress: { title: 'Progress', description: 'See what you have practiced and what is due next.' },
 };
 
 const initialLessons = Object.fromEntries(Object.entries(lessonsByPhase).map(([phase, group]) => [phase, group[0].id]));
 
-const dateFormat = new Intl.DateTimeFormat('de-AT', {
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
 });
 
 function Sidebar({ page, onNavigate }) {
   return (
     <aside className="sidebar">
-      <button type="button" className="brand" onClick={() => onNavigate('opening')} aria-label="Chesster – Eröffnungstraining">
+      <button type="button" className="brand" onClick={() => onNavigate('opening')} aria-label="Chesster – Opening Training">
         <span className="brand-symbol" aria-hidden="true">♞</span>
         <span>Chesster<span className="brand-period">.</span></span>
       </button>
-      <nav className="navigation" aria-label="Hauptnavigation">
+      <nav className="navigation" aria-label="Main navigation">
         <p>Training</p>
         {navigation.map(({ id, label, short, icon: Icon }) => (
           <button type="button" key={id} onClick={() => onNavigate(id)}
@@ -55,7 +66,7 @@ function Sidebar({ page, onNavigate }) {
       <div className="sidebar-goal">
         <span className="goal-icon"><Target size={19} aria-hidden="true" /></span>
         <div>
-          <div className="goal-title">Dein Rapid-Ziel</div>
+          <div className="goal-title">Your Rapid goal</div>
           <div className="goal-rating">~{trainingProfile.startingRating} <ArrowRight size={14} /> {trainingProfile.targetRating} Elo</div>
         </div>
       </div>
@@ -67,7 +78,7 @@ function ReviewButton({ count, onClick }) {
   return (
     <button type="button" className="review-button" onClick={onClick} disabled={!count}>
       <span className="review-button-icon"><RotateCcw size={19} aria-hidden="true" /></span>
-      <span><strong>Wiederholen</strong><small>{count === 1 ? '1 Zug bereit' : `${count} Züge bereit`}</small></span>
+      <span><strong>Review</strong><small>{count === 1 ? '1 move ready' : `${count} moves ready`}</small></span>
       <ChevronRight size={18} aria-hidden="true" />
     </button>
   );
@@ -83,13 +94,13 @@ function ProgressView({ progress, due, now, onSelect }) {
   return (
     <>
       <div className="metrics">
-        <article className="metric"><BookOpen size={20} /><strong>{complete} / {lessons.length}</strong><span>Abgeschlossene Lektionen</span></article>
-        <article className="metric"><Target size={20} /><strong>{started.length} / {cards.length}</strong><span>Geübte Stellungen</span></article>
-        <article className="metric"><TrendingUp size={20} /><strong>{attempts ? `${Math.round(100 * successes / attempts)} %` : '–'}</strong><span>Beim ersten Versuch richtig</span></article>
+        <article className="metric"><BookOpen size={20} /><strong>{complete} / {lessons.length}</strong><span>Completed lessons</span></article>
+        <article className="metric"><Target size={20} /><strong>{started.length} / {cards.length}</strong><span>Positions practiced</span></article>
+        <article className="metric"><TrendingUp size={20} /><strong>{attempts ? `${Math.round(100 * successes / attempts)} %` : '–'}</strong><span>Correct on the first try</span></article>
       </div>
       <section className="progress-list">
-        <h2>Wiederholungsplan</h2>
-        <p>Neue und fällige Stellungen warten in der Wiederholungsrunde auf dich.</p>
+        <h2>Review schedule</h2>
+        <p>Review new and due positions in a single session.</p>
         {Object.entries(lessonsByPhase).map(([phase, group]) => (
           <div key={phase} className="progress-phase">
             <h3>{phaseInfo[phase].name}</h3>
@@ -101,8 +112,8 @@ function ProgressView({ progress, due, now, onSelect }) {
                 <button type="button" className="progress-row" key={lesson.id} onClick={() => onSelect(lesson.id)}>
                   <LessonArt lesson={lesson} />
                   <span><strong>{lesson.name}</strong><small>{count
-                    ? `${count} ${count === 1 ? 'Zug' : 'Züge'} bereit`
-                    : `Nächste Wiederholung am ${dateFormat.format(upcoming)}`}</small></span>
+                    ? `${count} ${count === 1 ? 'move' : 'moves'} ready`
+                    : `Next review on ${dateFormat.format(upcoming)}`}</small></span>
                   <ChevronRight size={18} />
                 </button>
               );
@@ -116,7 +127,7 @@ function ProgressView({ progress, due, now, onSelect }) {
 
 export default function App() {
   const { progress, setProgress, storageAvailable } = useProgress();
-  const [page, setPage] = useState(() => window.location.hash === principlesHash ? 'principles' : 'opening');
+  const [page, setPage] = useState(() => linkedPage() ?? 'opening');
   const [activeLessons, setActiveLessons] = useState(initialLessons);
   const [mode, setMode] = useState('learn');
   const [review, setReview] = useState(null);
@@ -141,10 +152,10 @@ export default function App() {
 
   useEffect(() => {
     function openLinkedPage() {
-      const opensPrinciples = window.location.hash === principlesHash;
-      if (!opensPrinciples && page !== 'principles') return;
+      const linked = linkedPage();
+      if (!linked && !sharedLinks[page]) return;
       setReview(null);
-      setPage(opensPrinciples ? 'principles' : 'opening');
+      setPage(linked ?? 'opening');
       setMode('learn');
       window.scrollTo(0, 0);
     }
@@ -154,9 +165,9 @@ export default function App() {
   }, [page]);
 
   function goTo(nextPage) {
-    if (nextPage === 'principles') {
-      window.history.replaceState(window.history.state, '', principlesHash);
-    } else if (window.location.hash === principlesHash) {
+    if (sharedLinks[nextPage]) {
+      window.history.replaceState(window.history.state, '', sharedLinks[nextPage]);
+    } else if (linkedPage()) {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     }
     setPage(nextPage);
@@ -195,8 +206,8 @@ export default function App() {
   }
 
   const pageInfo = phase ?? referencePages[page];
-  const title = review ? 'Wiederholen' : pageInfo.title;
-  const subtitle = review ? 'Rufe gelernte Züge in einzelnen Stellungen ab.' : pageInfo.description;
+  const title = review ? 'Review' : pageInfo.title;
+  const subtitle = review ? 'Recall the moves you learned in individual positions.' : pageInfo.description;
   const openingSelection = page === 'opening' ? [
     lesson,
     ...recommendedOpenings.filter(item => item.side === lesson.side && item !== lesson).slice(0, 1),
@@ -211,7 +222,7 @@ export default function App() {
           <div className="topbar-inner">
             <div className="breadcrumb"><span>Chesster</span><ChevronRight size={14} aria-hidden="true" /><strong>{title}</strong></div>
             <div className="profile"><span className="profile-avatar" aria-hidden="true">BO</span>
-              <span><strong>{trainingProfile.username}</strong><small>Rapid <span aria-hidden="true">·</span> 10 Min.</small></span>
+              <span><strong>{trainingProfile.username}</strong><small>Rapid <span aria-hidden="true">·</span> 10 min</small></span>
             </div>
           </div>
         </header>
@@ -219,15 +230,15 @@ export default function App() {
         <main className="main-content">
           <div className="page-heading">
             <div><h1>{title}</h1><p>{subtitle}</p></div>
-            {!review && page !== 'principles' && <ReviewButton count={pageDue.length} onClick={startReview} />}
-            {review && <button className="text-button" type="button" onClick={() => goTo(page)}>Runde verlassen <ArrowRight size={16} /></button>}
+            {!review && !sharedLinks[page] && <ReviewButton count={pageDue.length} onClick={startReview} />}
+            {review && <button className="text-button" type="button" onClick={() => goTo(page)}>Exit review <ArrowRight size={16} /></button>}
           </div>
 
           {(phase || review) && (reviewComplete ? (
             <section className="round-complete">
-              <CircleCheck size={36} /><h2>Wiederholungsrunde abgeschlossen</h2>
-              <p>{review.queue.length} {review.queue.length === 1 ? 'Stellung geübt' : 'Stellungen geübt'}. Deine nächsten Termine stehen im Lernfortschritt.</p>
-              <button className="primary-button" type="button" onClick={() => goTo('progress')}>Zum Lernfortschritt <ArrowRight size={19} /></button>
+              <CircleCheck size={36} /><h2>Review complete</h2>
+              <p>{review.queue.length} {review.queue.length === 1 ? 'position practiced' : 'positions practiced'}. See your next reviews on the Progress page.</p>
+              <button className="primary-button" type="button" onClick={() => goTo('progress')}>View progress <ArrowRight size={19} /></button>
             </section>
           ) : (
             <TrainingSession key={reviewCard ? reviewCard.id : `${session}:${lesson.id}:${mode}`}
@@ -241,7 +252,7 @@ export default function App() {
             <section className="openings" aria-label={phase.listTitle}>
               <div className="section-heading">
                 <h2>{phase.listTitle}</h2>
-                {page === 'opening' && <button type="button" className="text-button" onClick={() => goTo('repertoire')}>Alle Eröffnungen <ChevronRight size={16} /></button>}
+                {page === 'opening' && <button type="button" className="text-button" onClick={() => goTo('repertoire')}>All openings <ChevronRight size={16} /></button>}
               </div>
               <LessonCards lessons={page === 'opening' ? openingSelection : lessonsByPhase[page]}
                 activeLesson={lesson.id} progress={progress} onSelect={openLesson} />
@@ -253,11 +264,12 @@ export default function App() {
           )}
           {!review && page === 'progress' && <ProgressView progress={progress} due={due} now={now} onSelect={openLesson} />}
           {page === 'principles' && <Principles onPractice={() => openLesson('loose-bishop')} />}
+          {page === 'games' && <Suspense fallback={<p role="status">Loading your games…</p>}><GameLibrary /></Suspense>}
 
           <footer className="footer">
             {storageAvailable
-              ? <><Check size={15} aria-hidden="true" /> Dein Fortschritt wird in diesem Browser gespeichert.</>
-              : <><Clock3 size={15} aria-hidden="true" /> Der Browser blockiert das Speichern. Fortschritt gilt für diese Sitzung.</>}
+              ? <><Check size={15} aria-hidden="true" /> Your progress is saved in this browser.</>
+              : <><Clock3 size={15} aria-hidden="true" /> Browser storage is blocked. Progress lasts for this session.</>}
           </footer>
         </main>
       </div>

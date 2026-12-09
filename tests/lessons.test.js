@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
-import { acceptsMove, cards, germanSAN, lessons, lessonsById, lessonsByPhase, positionAt } from '../src/training/lessons.js';
+import { acceptsMove, cards, lessons, lessonsById, lessonsByPhase, positionAt } from '../src/training/lessons.js';
 import stats from '../src/training/opening-stats.json' with { type: 'json' };
 
 test('every line replays legally from its starting position and practice uses the player’s color', () => {
@@ -46,11 +46,4 @@ test('promotion choices are graded by piece as well as destination', () => {
   const movements = game.moves({ square: 'e7', verbose: true });
   assert.equal(movements.length, 4);
   assert.deepEqual(movements.filter(move => acceptsMove(lesson, 0, move)).map(move => move.promotion), ['q']);
-});
-
-test('German notation translates pieces and promotion', () => {
-  assert.equal(germanSAN('Nf3'), 'Sf3');
-  assert.equal(germanSAN('Bxc4+'), 'Lxc4+');
-  assert.equal(germanSAN('a8=Q#'), 'a8=D#');
-  assert.equal(germanSAN('O-O'), 'O-O');
 });
